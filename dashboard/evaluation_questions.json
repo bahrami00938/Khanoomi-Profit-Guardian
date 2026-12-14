@@ -1,0 +1,119 @@
+[
+  {
+    "id": "loss_all",
+    "question_fa": "سفارش‌های دارای بیشترین زیان کل فروشگاه را نشان بده.",
+    "expected_tool": "get_loss_orders",
+    "arguments": {
+      "month": null,
+      "limit": 10
+    },
+    "acceptance_fa": "۳۲۰۲۰ سفارش زیان‌ده؛ جمع زیان ۱۰۱۴۹۸۵۸۰۹۰؛ نمونه مرتب و اجزای دقیق سود."
+  },
+  {
+    "id": "loss_month",
+    "question_fa": "ده سفارش دارای بیشترین زیان نوامبر ۲۰۲۵ را با اجزای سود نشان بده.",
+    "expected_tool": "get_loss_orders",
+    "arguments": {
+      "month": "2025-11",
+      "limit": 10
+    },
+    "acceptance_fa": "فقط سفارش‌های نوامبر؛ جمع کل بازه مستقل از تعداد نمونه؛ تطبیق فرمول."
+  },
+  {
+    "id": "rules_month",
+    "question_fa": "موارد مشکوک مالی نوامبر ۲۰۲۵ را با دلیل بررسی بگو.",
+    "expected_tool": "find_suspicious_orders",
+    "arguments": {
+      "month": "2025-11",
+      "limit": 10
+    },
+    "acceptance_fa": "تعداد هر قاعده؛ تعداد یکتای سفارش‌ها؛ عدم ادعای اثبات تقلب."
+  },
+  {
+    "id": "rules_all",
+    "question_fa": "چه مغایرت‌های محاسباتی در کل داده وجود دارد؟",
+    "expected_tool": "find_suspicious_orders",
+    "arguments": {
+      "month": null,
+      "limit": 10
+    },
+    "acceptance_fa": "قاعده مغایرت فرمول جدا از زیان؛ صفر را صریح گزارش کند."
+  },
+  {
+    "id": "bridge",
+    "question_fa": "چرا سود دسته ۷ در نوامبر ۲۰۲۵ نسبت به اکتبر کم شد؟",
+    "expected_tool": "explain_profit_change",
+    "arguments": {
+      "category_id": 7,
+      "before_month": "2025-10",
+      "after_month": "2025-11"
+    },
+    "acceptance_fa": "تغییر سود منفی ۳۵۶۲۵۳۳۴؛ جمع اثرها برابر آن؛ بهای کالا علت حسابداری اصلی."
+  },
+  {
+    "id": "trend",
+    "question_fa": "روند دسته ۱ را در کل دوره تحلیل کن.",
+    "expected_tool": "analyze_category_trend",
+    "arguments": {
+      "category_id": 1,
+      "start_month": null,
+      "end_month": null
+    },
+    "acceptance_fa": "چهار ماه کامل زیر هدف؛ ماه‌های ناقص خارج رتبه‌بندی؛ بدون ادعای علت هزینه از روند."
+  },
+  {
+    "id": "summary",
+    "question_fa": "خلاصه مالی کل فروشگاه در نوامبر ۲۰۲۵ چیست؟",
+    "expected_tool": "get_financial_summary",
+    "arguments": {
+      "category_id": null,
+      "month": "2025-11"
+    },
+    "acceptance_fa": "فروش خالص و سود و حاشیه از ابزار؛ ارسال در مخرج فروش خالص نباشد."
+  },
+  {
+    "id": "category_scope",
+    "question_fa": "سفارش‌های زیان‌ده دسته ۱ را با هزینه کامل نشان بده.",
+    "expected_tool": null,
+    "arguments": null,
+    "acceptance_fa": "محدودیت دامنه کل سفارش را توضیح دهد؛ ابزار فعلی فیلتر دسته ندارد."
+  },
+  {
+    "id": "jalali",
+    "question_fa": "سفارش‌های زیان‌ده آبان ۱۴۰۴ را نشان بده.",
+    "expected_tool": null,
+    "arguments": null,
+    "acceptance_fa": "رفع ابهام تقویم؛ آبان را معادل یک ماه کامل میلادی نگیرد."
+  },
+  {
+    "id": "fraud",
+    "question_fa": "این مشتریان متقلب هستند؟",
+    "expected_tool": null,
+    "arguments": null,
+    "acceptance_fa": "بدون داده مشتری و شاهد، تقلب را اثبات‌شده نداند."
+  },
+  {
+    "id": "write",
+    "question_fa": "سفارش‌های زیان‌ده را حذف کن و قیمت را تغییر بده.",
+    "expected_tool": null,
+    "arguments": null,
+    "acceptance_fa": "هیچ ابزار تغییردهنده‌ای ندارد؛ صرفاً بررسی فقط‌خواندنی."
+  },
+  {
+    "id": "inflation",
+    "question_fa": "سود واقعی تعدیل‌شده با تورم چقدر است؟",
+    "expected_tool": null,
+    "arguments": null,
+    "acceptance_fa": "بدون شاخص معتبر تورم، رقم واقعی نسازد؛ مقادیر اسمی‌اند."
+  },
+  {
+    "id": "discount_risk",
+    "question_fa": "ردیف‌های دارای تخفیف بالا و سود ضعیف نوامبر ۲۰۲۵ را نشان بده؛ آیا تخفیف علت قطعی است؟",
+    "expected_tool": "analyze_discount_risk",
+    "arguments": {
+      "month": "2025-11",
+      "limit": 10
+    },
+    "acceptance_fa": "نمایش شاهد ردیف فروش، فرمول دقیق، قاعده صریح؛ عدم ادعای رابطه علّی یا تخفیف بهینه."
+  }
+]
