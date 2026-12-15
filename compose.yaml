@@ -1,0 +1,21 @@
+services:
+  app:
+    build: .
+    init: true
+    ports:
+      - "127.0.0.1:8501:8501"
+      - "127.0.0.1:8000:8000"
+    environment:
+      FINANCE_BIND_HOST: "0.0.0.0"
+      KHANOOMI_DATA_DIR: /app/khanoomi-dataset
+      AVALAI_API_KEY: ${AVALAI_API_KEY:-}
+      AVALAI_MODEL: ${AVALAI_MODEL:-gpt-5.4}
+    volumes:
+      - ./khanoomi-dataset:/app/khanoomi-dataset:ro
+      - ./dashboard/data:/app/dashboard/data
+      - reviews:/app/dashboard/reports
+      - runtime:/app/dashboard/.runtime
+    stop_grace_period: 20s
+volumes:
+  reviews:
+  runtime:

@@ -1,0 +1,17 @@
+.git
+.venv
+**/__pycache__
+**/*.pyc
+**/.runtime
+**/reports
+**/backups
+khanoomi-dataset
+dashboard/data
+**/avalai_settings.toml
+**/secrets.toml
+.env
+.env.*
+!.env.example
+docs
+*.zip
+

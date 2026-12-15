@@ -9,6 +9,7 @@ def health(url):
     except Exception:return None
 
 def main():
+    bind_host=os.getenv('FINANCE_BIND_HOST','127.0.0.1')
     runtime=ROOT/'.runtime';runtime.mkdir(exist_ok=True)
     env={**os.environ,'PYTHONDONTWRITEBYTECODE':'1','FINANCE_API_URL':'http://127.0.0.1:8000'}
     children=[];logs=[]
@@ -21,7 +22,7 @@ def main():
         if alive:
             if json.loads(alive).get('service')!='revenue-guardians-api':raise RuntimeError('Port 8000 belongs to another application.')
         else:
-            server=start(['-m','uvicorn','api_server:app','--host','127.0.0.1','--port','8000','--no-access-log'],'api')
+            server=start(['-m','uvicorn','api_server:app','--host',bind_host,'--port','8000','--no-access-log'],'api')
             for _ in range(60):
                 if server.poll() is not None:raise RuntimeError('API did not start. See .runtime/api.log')
                 if health('http://127.0.0.1:8000/health'):break
@@ -31,7 +32,7 @@ def main():
         if health('http://127.0.0.1:8501/_stcore/health'):
             print('Existing dashboard detected; refresh its page.',flush=True)
         else:
-            start(['-m','streamlit','run',str(ROOT/'app.py'),'--server.address','127.0.0.1','--server.port','8501','--browser.gatherUsageStats','false','--server.headless','true'],'dashboard')
+            start(['-m','streamlit','run',str(ROOT/'app.py'),'--server.address',bind_host,'--server.port','8501','--browser.gatherUsageStats','false','--server.headless','true'],'dashboard')
         print('Dashboard: http://127.0.0.1:8501/\nKeep this window open. Ctrl+C stops owned services.',flush=True)
         while True:
             for child in children:
