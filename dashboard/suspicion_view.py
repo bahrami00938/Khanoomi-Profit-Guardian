@@ -40,11 +40,17 @@ def render(scope,orders,partial,start,end,categories,all_categories,manifest,sco
         catalog=pd.read_csv(paths['products.csv'])
     except (OSError,ValueError,KeyError) as error:st.error('منبع داده در دسترس نیست: '+str(error));return
     earliest,latest=pd.Timestamp(manifest['date_min']).date(),pd.Timestamp(manifest['date_max']).date()
+    demo_run=not st.session_state.get('_sus_presentation_ready',False)
+    if demo_run:
+        st.session_state.update({'sus_year':1403,'sus_month':4,'sus_start':'1403/04/01','sus_end':'1403/04/31','sus_categories':list(all_categories),'sus_product':1})
+        st.session_state['_sus_presentation_ready']=True
+    st.caption('نمونهٔ آمادهٔ ارائه از دادهٔ واقعی؛ فیلترها قابل تغییرند و برای تغییر گزارش، دکمهٔ اجرا را بزنید.')
+
     for k,v in [('sus_start',to_jalali(earliest)),('sus_end',to_jalali(latest)),('sus_categories',list(all_categories))]:st.session_state.setdefault(k,v)
     years=list(range(int(to_jalali(earliest)[:4]),int(to_jalali(latest)[:4])+1))
     a,b=st.columns(2)
     year=a.selectbox('سال شمسی',['کل دوره',*years,'بازهٔ دلخواه'],key='sus_year',on_change=choose_period,args=(earliest,latest))
-    b.selectbox('ماه شمسی',[None,*range(1,13)],format_func=lambda x:'همهٔ ماه‌ها' if x is None else fa(x),disabled=not isinstance(year,int),key='sus_month',on_change=choose_period,args=(earliest,latest))
+    b.selectbox('ماه شمسی',[None,*range(1,13)],format_func=lambda x:'همهٔ ماه‌ها' if x is None else ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'][x-1],disabled=not isinstance(year,int),key='sus_month',on_change=choose_period,args=(earliest,latest))
     with st.form('suspicion_filters'):
         a,b=st.columns(2);a.text_input('تاریخ شروع',key='sus_start');b.text_input('تاریخ پایان',key='sus_end')
         selected=st.multiselect('دسته‌بندی محصولات',all_categories,key='sus_categories',format_func=lambda x:'دستهٔ '+str(x))
@@ -81,7 +87,7 @@ def render(scope,orders,partial,start,end,categories,all_categories,manifest,sco
         params=(signature,str(first),str(last),cats,() if pid is None else (int(pid),),oid,json.dumps(config,sort_keys=True),str(earliest),str(latest))
         view=(tuple(sorted(types)),priority)
     except ValueError as error:st.warning(str(error));return
-    if submitted:
+    if submitted or demo_run:
         st.session_state.pop('suspicion_result',None)
         try:
             with st.spinner('بررسی قواعد مالی، کنترل ردیف‌ها و مقایسه با ماه قبل…'):

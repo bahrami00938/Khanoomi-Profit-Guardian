@@ -45,6 +45,12 @@ def render(scope,partial,start,end,categories,manifest,scope_id,all_categories):
         catalog=pd.read_csv(paths['products.csv'])
     except (OSError,ValueError,KeyError) as error:st.error('منبع داده در دسترس نیست: '+str(error));return
     earliest,latest=pd.Timestamp(manifest['date_min']).date(),pd.Timestamp(manifest['date_max']).date()
+    demo_run=not st.session_state.get('_leak_presentation_ready',False)
+    if demo_run:
+        st.session_state.update({'leak_year':1403,'leak_month':2,'leak_start':'1403/02/01','leak_end':'1403/02/31','leak_categories':list(all_categories),'leak_product':None})
+        st.session_state['_leak_presentation_ready']=True
+    st.caption('نمونهٔ آمادهٔ ارائه از دادهٔ واقعی؛ فیلترها قابل تغییرند و برای تغییر گزارش، دکمهٔ اجرا را بزنید.')
+
     years=list(range(int(to_jalali(earliest)[:4]),int(to_jalali(latest)[:4])+1))
     for key,value in [('leak_start',to_jalali(earliest)),('leak_end',to_jalali(latest)),('leak_categories',list(all_categories))]:st.session_state.setdefault(key,value)
     st.markdown('**۱. محدوده و معیار تحلیل**')
@@ -68,7 +74,7 @@ def render(scope,partial,start,end,categories,manifest,scope_id,all_categories):
         params=(signature,str(first),str(last),cats,() if product is None else (int(product),),target)
         mode='month' if compare=='ماه قبل' else 'year'
     except ValueError as error:st.warning(str(error));return
-    if submitted:
+    if submitted or demo_run:
         st.session_state.pop('leakage_workbench_result',None)
         try:
             with st.spinner('کنترل داده و محاسبهٔ گزارش و دورهٔ مقایسه…'):

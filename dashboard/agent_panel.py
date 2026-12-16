@@ -38,7 +38,7 @@ def render(context):
         return
     # Apply a changed local model setting to an already-open browser session.
     # Manual model edits remain intact until the configured default changes.
-    if st.session_state.get('_avalai_configured_model')!=config['model']:
+    if st.session_state.get('_avalai_configured_model')!=config['model'] or not str(st.session_state.get('avalai_model') or '').strip():
         st.session_state['avalai_model']=config['model']
         st.session_state['_avalai_configured_model']=config['model']
     with st.popover('تنظیمات اتصال و ابزارهای تکمیلی',use_container_width=True):

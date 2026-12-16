@@ -4,6 +4,9 @@ from financial_request import FinancialRequest,normalized
 
 def is_causal_followup(question):
     text=normalized(question)
+    # Normalize grammatical connectors, not financial intent or new entities.
+    text=re.sub(r'\bاینکه\b','این که',text)
+    text=re.sub(r'\bابن(?=\s+(?:دوره|ماه|مقایسه)\b)','این',text)
     # Deictic period references reuse the selected evidence; an explicit new
     # month/year or relative shift remains outside this bounded resolver.
     text=re.sub(r'(?:در\s+)?(?:همان|همون|همین|این|آن|اون)\s+(?:ماه(?:\s+ها(?:یی|ی)?)?|دوره|مقایسه)(?:\s+ها)?\b','این',text)
@@ -96,3 +99,23 @@ def run_profit_followup(assistant,question,history):
         report['answer']='در پاسخ قبلی، شرط کاهش سود کامل اعمال نشده بود؛ ابتدا همان پرسش را دوباره محاسبه کردم.\n\n'+report['answer']
     checked_tool_report(report)
     return attach_authority(report,'resolved_comparison_followup')
+
+
+def run_comparison_with_causes(assistant,question):
+    """Compose existing validated tools for a comparison plus explanation."""
+    text=normalized(question)
+    match=re.search(r'(?:همراه(?:\s+با)?|با)\s+(?:بیان\s+|توضیح\s+|ذکر\s+)?(?:علت|علل|دلیل|دلایل)(?:\s+کاهش\s+سود)?\s*[؟?.!]*$',text)
+    if not match:return None
+    base=text[:match.start()].rstrip(' ؟?.!،؛')
+    from reliable_query import clear_plan,run_clear_query
+    plan=clear_plan(base)
+    if plan is None or plan.dimension!='month' or 'sales_up_profit_down' not in plan.conditions:return None
+    initial=run_clear_query(assistant,base)
+    if not initial or initial.get('status')!='answered':return None
+    if not comparison_context(initial):
+        initial.update(question=question)
+        return initial
+    result=run_profit_followup(assistant,'علت کاهش سود چی بوده',[{'role':'assistant','report':initial}])
+    if result is None:return None
+    result.update(question=question,answer=initial['answer']+'\n\n'+result['answer'],agent_mode='bounded_comparison_and_causes')
+    return result

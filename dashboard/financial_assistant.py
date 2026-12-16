@@ -299,6 +299,9 @@ month های before_month و after_month باید YYYY-MM باشند. تاریخ
         # Production opt-in: interpret the complete request before any partial
         # keyword shortcut, especially on follow-up turns. Legacy routes remain
         # available for offline calculator tests and provider-free operation.
+        from profit_followup import run_comparison_with_causes
+        combined=run_comparison_with_causes(self,question.strip())
+        if combined is not None:return combined
         if getattr(self,'strict_planning',False) and self.planner_enabled and self.api_key:
             from profit_followup import run_profit_followup
             resolved=run_profit_followup(self,question.strip(),history or [])

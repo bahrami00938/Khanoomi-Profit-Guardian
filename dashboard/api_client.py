@@ -25,18 +25,28 @@ def call(method,path,*,payload=None,api_key='',transport=None):
 
 def ask(question,request_id,session_id,history,model,base_url_value,api_key='',explain_with_model=False):
     ids=[m['request_id'] for m in history if m.get('role')=='assistant' and m.get('report') and m.get('request_id')]
-    result=call('POST','/api/chat',payload=dict(question=question,request_id=request_id,session_id=session_id,history_ids=ids[-8:] if session_id else [],model=model,base_url=base_url_value,explain_with_model=explain_with_model),api_key=api_key)
+    result=call('POST','/api/chat',payload=dict(question=question,request_id=request_id,session_id=session_id,history_ids=ids[-8:] if session_id else [],model=(model.strip() or None) if isinstance(model,str) else model,base_url=base_url_value,explain_with_model=explain_with_model),api_key=api_key)
     if UUID(result.get('request_id',''))!=UUID(request_id) or result.get('report',{}).get('question')!=question.strip():raise BackendError('پاسخ API مربوط به همین سؤال نیست؛ نمایش داده نشد.')
     return result
 
 def ask_live(question,request_id,session_id,history,model,base_url_value,api_key='',explain_with_model=False,on_progress=None):
     ids=[m['request_id'] for m in history if m.get('role')=='assistant' and m.get('report') and m.get('request_id')]
-    payload=dict(question=question,request_id=request_id,session_id=session_id,history_ids=ids[-8:] if session_id else [],model=model,base_url=base_url_value,explain_with_model=explain_with_model)
+    payload=dict(question=question,request_id=request_id,session_id=session_id,history_ids=ids[-8:] if session_id else [],model=(model.strip() or None) if isinstance(model,str) else model,base_url=base_url_value,explain_with_model=explain_with_model)
     try:
         with requests.post(base_url()+'/api/chat/stream',json=payload,headers={'X-AvalAI-Key':api_key} if api_key else {},timeout=(3,420),allow_redirects=False,stream=True) as response:
-            if response.status_code>=400:raise BackendError('درخواست تحلیل پذیرفته نشد.',response.status_code)
+            if response.status_code>=400:
+                status=response.status_code
+                try:detail=response.json().get('detail')
+                except (ValueError,AttributeError):detail=None
+                if isinstance(detail,list):
+                    fields=sorted({str(item.get('loc',['request'])[-1]) for item in detail if isinstance(item,dict)})
+                    message='ساختار درخواست با API سازگار نیست؛ فیلدهای نیازمند اصلاح: '+', '.join(fields)
+                elif isinstance(detail,str):message=detail
+                elif status==404:message='مسیر گفتگوی زنده در بک‌اند پیدا نشد؛ نسخهٔ بک‌اند و رابط را هماهنگ و سرویس را دوباره اجرا کنید.'
+                else:message='درخواست تحلیل توسط بک‌اند رد شد.'
+                raise BackendError(message+' (HTTP '+str(status)+')',status)
             response.encoding='utf-8'
-            for line in response.iter_lines(chunk_size=1,decode_unicode=True):
+            for line in response.iter_lines(chunk_size=None,decode_unicode=True):
                 if not line:continue
                 event=json.loads(line)
                 if event.get('type')=='progress':

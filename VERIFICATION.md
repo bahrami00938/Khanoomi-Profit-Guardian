@@ -15,3 +15,18 @@
 - صفحه اصلی و هر چهار بخش با Streamlit AppTest داخل Linux container بدون خطا باز شدند.
 - تست محلی چهار صفحه بدون فراخوانی مدل بود. سپس یک درخواست کوتاه واقعی از داخل کانتینر به AvalAI / gpt-5.4 موفق شد: HTTP 200، وضعیت completed، پاسخ OK، زمان ۲٫۲۲ ثانیه و ۱۶ توکن (۱۱ ورودی، ۵ خروجی). کلید موقتاً از stdin داده شد و ذخیره نشد. این آزمون اتصال و تولید مدل را تأیید می‌کند؛ ارزیابی کامل گفتگوی مالی نیست.
 - کلید و دیتاست داخل ایمیج قرار نگرفتند. داده‌ها از bind mount و سوابق از volume استفاده می‌کنند.
+
+
+## Local repository acceptance — 2026-12-16
+
+Tested the repository source against the full prepared dataset using Python 3.13, Streamlit AppTest and FastAPI TestClient. External model calls were blocked during these checks.
+
+- Five financial checks passed: total contribution profit, highest and lowest province sales, months with sales increasing and profit decreasing, and contextual explanation of the previous comparison.
+- Total contribution profit was checked against the sum of prepared order profits; evidence contracts were validated.
+- Streaming API passed monthly comparison, its contextual explanation and a combined comparison-with-causes request. Warm combined request: 0.073 seconds in this test; this is not an end-user latency guarantee.
+- All four UI pages loaded without exceptions. Assistant is the initial workspace; management dashboard is last. Model selection survived navigation.
+- Default presentation example: product 1, Tir 1403, 8 alerts. Leakage example: Ordibehesht 1403, 626 loss-making orders, loss 148,250,791 units; financial reconciliation residual zero.
+- Invalid model field produces HTTP 422 with the field name only. Empty model strings are normalized by the client to use the backend default.
+- Stream transport now reads HTTP chunks instead of individual bytes.
+
+These checks do not establish accuracy on unseen questions, commercial validity of alerts or live model availability. Docker was not rebuilt in this acceptance run. Financial formulas were unchanged.

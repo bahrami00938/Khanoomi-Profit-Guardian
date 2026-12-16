@@ -77,7 +77,8 @@ def create_app(finance_factory=finance,assistant_factory=FinancialAssistant,sett
     @app.exception_handler(RequestValidationError)
     async def validation_error(request,error):
         # Do not echo request input, authentication headers or configuration.
-        return JSONResponse(status_code=422,content={'detail':'ساختار درخواست معتبر نیست؛ قرارداد API را در /docs بررسی کنید.'})
+        fields=sorted({'.'.join(str(x) for x in item.get('loc',())) for item in error.errors()})
+        return JSONResponse(status_code=422,content={'detail':'فیلد نامعتبر درخواست: '+', '.join(fields)})
     @app.get('/health')
     def health():return {'service':SERVICE,'version':'1.2.1','status':'ok','financial_access':'read_only',
                          'planner':'integrated_contract_v3','clear_queries':'local_python_first','queue_wait_budget_seconds':25}
