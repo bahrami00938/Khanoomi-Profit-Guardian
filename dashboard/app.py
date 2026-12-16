@@ -71,7 +71,7 @@ def download(frame, name, label='دانلود جدول CSV'):
 design.header()
 with st.sidebar:
     st.markdown('<div class="side-brand"><div class="brand-mark">◈</div><div><div class="brand-name">دیده‌بان سود</div><div class="brand-sub">تحلیل مالی خانومی</div></div></div>',unsafe_allow_html=True)
-    pages=['داشبورد مدیریتی','دستیار مالی','کشف نشت درآمد و سود','اقلام مشکوک و نیازمند بررسی']
+    pages=['دستیار مالی','کشف نشت درآمد و سود','اقلام مشکوک و نیازمند بررسی','داشبورد مدیریتی']
     if st.session_state.get('workspace_page') not in pages:
         st.session_state.workspace_page=pages[0]
     def open_workspace(page):
@@ -154,7 +154,7 @@ if st.session_state.get('dashboard_section')=='کمپین':
 if st.session_state.get('dashboard_section') in ('موارد مشکوک','اقلام مشکوک'):
     st.session_state.dashboard_section='اقلام مشکوک و نیازمند بررسی'
 
-section=None if st.session_state.workspace_page==pages[0] else st.session_state.workspace_page
+section=None if st.session_state.workspace_page=='داشبورد مدیریتی' else st.session_state.workspace_page
 if section:
     descriptions={
         'دستیار مالی':'از داده‌ها بپرسید؛ پاسخ مستند و محاسبات قابل بررسی دریافت کنید.',
@@ -216,6 +216,8 @@ if section is None:
 
 if section=='دستیار مالی':
     with st.container(key='section_assistant_tab'):
+        st.markdown('**از سؤال مدیریتی تا پیشنهاد مستند**')
+        st.caption('سؤال و زمینهٔ مرتبط ← برنامهٔ تحلیل و اعتبارسنجی ← اجرای ابزارهای مالی Python ← کنترل شواهد ← پاسخ و پیشنهاد')
         st.caption('دامنهٔ پاسخ گفتگو از سؤال و زمینهٔ مرتبط آن تعیین می‌شود؛ فیلترهای کنار صفحه برای گزارش‌های تحلیلی‌اند.')
         agent_panel.render({'start_date':str(start),'end_date':str(end),'category_ids':[int(x) for x in selected_categories]})
 

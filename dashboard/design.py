@@ -79,7 +79,7 @@ code{direction:ltr;unicode-bidi:embed;}
 '''
 
 def header():
-    st.markdown('<div class="page-heading"><div><div class="heading-kicker">خانومی / دیده‌بان سود</div><div class="dashboard-title">مرکز هوشمند تحلیل مالی</div><div class="hero-sub">از مرور عملکرد تا کشف نشت سود؛ تصمیم‌گیری با شواهد قابل‌ردیابی</div></div><div class="local-badge"><i></i>فقط‌خواندنی · بدون اختیار اقدام مالی</div></div>',unsafe_allow_html=True)
+    st.markdown('<div class="page-heading"><div><div class="heading-kicker">خانومی / دیده‌بان سود</div><div class="dashboard-title">دستیار تحلیل سود و کشف نشت درآمد</div><div class="hero-sub">چرا فروش بیشتر شده ولی سود کمتر؟ تحلیل داده، شواهد عددی و پیشنهاد قابل پیگیری</div></div><div class="local-badge"><i></i>فقط‌خواندنی · بدون اختیار اقدام مالی</div></div>',unsafe_allow_html=True)
 
 def scope_strip(start,end,count,partial):
     from calendar_utils import to_jalali
