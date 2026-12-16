@@ -30,3 +30,15 @@ Tested the repository source against the full prepared dataset using Python 3.13
 - Stream transport now reads HTTP chunks instead of individual bytes.
 
 These checks do not establish accuracy on unseen questions, commercial validity of alerts or live model availability. Docker was not rebuilt in this acceptance run. Financial formulas were unchanged.
+
+
+## Docker verification of bbf04b6 — 2026-12-16
+
+- Rebuilt repository image successfully with Docker Engine 28.0.1. Dependencies used cached layers; application source was rebuilt.
+- Container healthy; API `/health` returned ok; Streamlit health HTTP 200.
+- Ran on temporary host ports 8502 (UI) and 8001 (API) to avoid the native installation. Repository compose defaults remain 8501/8000.
+- Streamed province ranking passed inside Linux container (0.97 seconds warm); combined monthly comparison and explanation passed (2.14 seconds warm), without model calls.
+- Streamlit AppTest inside the container passed assistant startup and both presentation examples: 8 suspicion alerts and 626 loss-making orders.
+- Live GPT-5.4 planning through AvalAI succeeded inside the container: a category discount/margin correlation analysis returned computed evidence. In the recorded second attempt there was one successful model call, 7,677 tokens, no failed HTTP model call, total 18.67 seconds.
+- Optional second model call for final narrative was not admitted within the queue budget. Output correctly used verified Python calculation fallback. Complete model-written narration is therefore NOT confirmed by this Docker run. This remains a model-capacity limitation, not a Docker build failure.
+- API key was passed via stdin and request header for testing, never committed or baked into the image. TA must configure their own key in local `.env`.
